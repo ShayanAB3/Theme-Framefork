@@ -1,0 +1,16 @@
+'args' => [
+    'parameter_name' => [
+        'required' => true, // Обязателен ли параметр
+        'default' => 'значение', // Значение по умолчанию
+        'description' => 'Описание параметра',
+        'type' => 'string', // 'string', 'integer', 'boolean', 'array', 'number', 'object'
+        'format' => 'date-time', // или 'email', 'uri', 'uuid' и т. д.
+        'enum' => ['one', 'two', 'three'], // Ограничение допустимых значений
+        'validate_callback' => function($param, $request, $key) {
+            return is_numeric($param); // Пользовательская валидация
+        },
+        'sanitize_callback' => function($param, $request, $key) {
+            return absint($param); // Очистка значения
+        },
+    ]
+]

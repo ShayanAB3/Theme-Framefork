@@ -1,0 +1,71 @@
+<?php
+
+use Config\Config;
+use Dotenv\Dotenv;
+use Provider\DatabaseMigrationServiceProvider;
+use Wordpress\ThemeHeadlessMvc\Database\MigrationHandler\Down;
+use Wordpress\ThemeHeadlessMvc\Database\MigrationHandler\Up;
+
+use Illuminate\Database\Capsule\Manager as Table;
+use Provider\ContainerServiceProvider;
+use Wordpress\ThemeHeadlessMvc\Database\Database;
+use Wordpress\ThemeHeadlessMvc\Database\Migration\CreateTableDatabaseMigration;
+use Wordpress\ThemeHeadlessMvc\Facade\Log;
+
+
+require __DIR__ . '/vendor/autoload.php';
+
+try{
+    $dotenv = Dotenv::createImmutable(__DIR__);
+    $dotenv->load();
+
+    Config::init();
+    Database::init();
+
+    $container_service_provider = new ContainerServiceProvider();
+    $container_service_provider->run();
+
+
+    $input = $argv[1] ?? null;
+    $migration = $argv[2] ?? "all";
+
+    if(!$input){
+        throw new Exception("
+            You need to select the attribute between up or down.
+            Example: php migrate up and php migrate down.
+        ");
+    }
+
+    $actionMigrations = [
+        'up' => Up::class,
+        'down' => Down::class
+    ];
+
+    if(!array_key_exists($input,$actionMigrations)){
+        throw new Exception("
+            You have selected incorrect migration actions.
+            You need to select up or down.
+            Example: php migrate up || php migrate down.
+        ");
+    }
+
+    if (!Table::schema()->hasTable("database_migrations")){
+        (new CreateTableDatabaseMigration())->up();
+        Log::info("Table database_migrations has beed upped");
+    }
+
+    $databaseMigrationServiceProvider = new DatabaseMigrationServiceProvider();
+    $actionMigration = $actionMigrations[$input];
+
+    if($migration == "all"){
+        $databaseMigrationServiceProvider->runAll($actionMigration);
+        return;
+    }
+    
+    $migration = $databaseMigrationServiceProvider->find($migration);
+    $actionMigration = new $actionMigration($migration);
+    $databaseMigrationServiceProvider->run($actionMigration);
+}catch(Throwable $e){
+    var_dump($e);
+    Log::error($e->getMessage());
+}

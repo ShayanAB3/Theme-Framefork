@@ -1,0 +1,42 @@
+{
+    "name": "wordpress/theme-headless-mvc",
+    "description": "This WordPress theme for display data api.",
+    "autoload": {
+        "psr-4": {
+            "Wordpress\\ThemeHeadlessMvc\\": "src/",
+            "Provider\\": "provider/",
+            "Controller\\": "controller/",
+            "Routes\\": "routes/",
+            "Resource\\": "resource/",
+            "Validate\\": "validate/",
+            "Config\\": "config/",
+            "Action\\": "action/",
+            "Filter\\": "filter/",
+            "Database\\": "database/",
+            "Auth\\": "auth/",
+            "Middleware\\": "middleware/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Shayan",
+            "email": "bekkozha.ayan@mail.ru"
+        }
+    ],
+    "minimum-stability": "dev",
+    "require-dev": {
+        "php-stubs/wordpress-stubs": "dev-master"
+    },
+    "require": {
+        "vlucas/phpdotenv": "^5.6",
+        "illuminate/database": "^8.0",
+        "illuminate/events": "^8.0",
+        "illuminate/view": "^8.0",
+        "illuminate/filesystem": "^8.0",
+        "illuminate/container": "^8.0",
+        "illuminate/support": "^8.0",
+        "jenssegers/blade": "^1.4",
+        "firebase/php-jwt": "dev-main",
+        "monolog/monolog": "^3.0@dev"
+    }
+}
